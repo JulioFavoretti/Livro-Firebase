@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.juliofavoretti.livrosfirebase.DataSource.DataSource
 import com.juliofavoretti.livrosfirebase.ui.theme.SOFT_INDIGO
@@ -119,11 +120,6 @@ fun ListaLivros(navController: NavController) {
                     modifier = Modifier.height(70.dp),
                     containerColor = SOFT_INDIGO
                 ) { }
-            },
-            floatingActionButton = {
-                FloatingActionButton(onClick = { navController.navigate("CadastroTarefa") }) {
-                    Icon(Icons.Default.Add, contentDescription = "Adicionar")
-                }
             }
         ) { innerPadding ->
             Column(
@@ -144,10 +140,11 @@ fun ListaLivros(navController: NavController) {
                                 .clickable { navController.navigate("detalheLivro/${titulo}") }
                                 .padding(10.dp)
                         ) {
-                            // Mostra só o título inicialmente
+
                             Row {
 
-                                Text("📌 $titulo", fontWeight = FontWeight.Bold)
+                                Text("📌Titulo: ", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 25.dp, bottom = 10.dp), fontSize = 16.sp)
+                                Text("$titulo", fontSize = 18.sp)
 
                                 Spacer(modifier = Modifier.weight(1f))
 
@@ -156,16 +153,24 @@ fun ListaLivros(navController: NavController) {
                                     contentDescription = "Apagar livro",
                                     tint = Color.Red,
                                     modifier = Modifier
-                                        .size(24.dp)
+                                        .size(30.dp)
                                         .clickable {
                                             dataSource.deletarLivro(livro["titulo"].toString())
                                             navController.navigate("ListaLivros")
                                         }
                                 )
                             }
+                            Row{
+                                Text("📌Autor: ",modifier = Modifier.padding(start = 25.dp, bottom = 10.dp),fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Text("$autor", fontSize = 18.sp)
+                            }
 
-                            Text("Autor: $autor", modifier = Modifier.padding(start = 25.dp))
-                            Text("Gênero: $genero", modifier = Modifier.padding(start = 25.dp))
+                            Row {
+
+                                Text("📌Genero: ", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 25.dp, bottom = 10.dp), fontSize = 16.sp)
+                                Text("$genero", fontSize = 18.sp)
+                            }
+
 
                         }
                         HorizontalDivider()
