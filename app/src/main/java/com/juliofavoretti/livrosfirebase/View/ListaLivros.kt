@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.DrawerValue
@@ -43,7 +42,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.juliofavoretti.livrosfirebase.DataSource.DataSource
-import com.juliofavoretti.livrosfirebase.ui.theme.Purple400
 import com.juliofavoretti.livrosfirebase.ui.theme.SOFT_INDIGO
 import com.juliofavoretti.livrosfirebase.ui.theme.SOFT_LILAC
 import com.juliofavoretti.livrosfirebase.ui.theme.WHITE
