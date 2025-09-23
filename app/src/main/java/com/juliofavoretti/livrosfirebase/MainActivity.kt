@@ -7,8 +7,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.juliofavoretti.livrosfirebase.View.Cadastro
 import com.juliofavoretti.livrosfirebase.View.CadastroLivros
 import com.juliofavoretti.livrosfirebase.View.ListaLivros
+import com.juliofavoretti.livrosfirebase.View.Login
 import com.juliofavoretti.livrosfirebase.View.detalheLivro
 import com.juliofavoretti.livrosfirebase.ui.theme.LivrosFirebaseTheme
 
@@ -19,7 +21,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             LivrosFirebaseTheme {
                 val navController = rememberNavController()
-                NavHost(navController, startDestination = "CadastroLivros") {
+                NavHost(navController, startDestination = "LoginUsuario") {
                     composable(route = "CadastroLivros") {
                         CadastroLivros(navController)
                     }
@@ -29,6 +31,12 @@ class MainActivity : ComponentActivity() {
                     composable(route = "detalhelivro/{titulo}"){ valor ->
                         val titulo = valor.arguments?.getString("titulo")
                         detalheLivro(navController, titulo)
+                    }
+                    composable(route = "LoginUsuario"){
+                        Login(navController)
+                    }
+                    composable(route = "CadastroUsuario"){
+                        Cadastro(navController)
                     }
                 }
             }

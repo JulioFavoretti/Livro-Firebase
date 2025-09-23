@@ -1,23 +1,20 @@
 package com.juliofavoretti.livrosfirebase.View
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,18 +33,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.juliofavoretti.livrosfirebase.DataSource.Authentication
 import com.juliofavoretti.livrosfirebase.DataSource.DataSource
-import com.juliofavoretti.livrosfirebase.ui.theme.SOFT_INDIGO
-import com.juliofavoretti.livrosfirebase.ui.theme.SOFT_LILAC
+import com.juliofavoretti.livrosfirebase.ui.theme.Purple40
 import com.juliofavoretti.livrosfirebase.ui.theme.WHITE
 import kotlinx.coroutines.launch
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,6 +53,8 @@ fun ListaLivros(navController: NavController) {
     var listaLivros by remember { mutableStateOf(listOf<Map<String, Any>>()) }
     var mensagem by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+
+    val auth = Authentication()
 
     // Carregar lista ao abrir a tela
     LaunchedEffect(Unit) {
@@ -71,8 +70,24 @@ fun ListaLivros(navController: NavController) {
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet {
-                Text("Menu do app livros", modifier = Modifier.padding(16.dp))
+                Text("Usuário", modifier = Modifier.padding(16.dp), fontWeight = FontWeight.Bold)
+                NavigationDrawerItem(
+                    label = { Text(auth.user?.email.toString()) },
+                    selected = false,
+                    onClick = { }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Logout") },
+                    selected = false,
+                    icon = { Icon(Icons.Default.Delete, contentDescription = "") },
+                    onClick = {
+                        auth.logout()
+                        navController.navigate("LoginUsuario")
+                    }
+                )
                 HorizontalDivider()
+                Text("Menu de Opções", modifier = Modifier.padding(16.dp), fontWeight = FontWeight.Bold)
+
                 NavigationDrawerItem(
                     label = { Text("Lista de Livros") },
                     selected = false,
@@ -90,10 +105,9 @@ fun ListaLivros(navController: NavController) {
             modifier = Modifier.fillMaxSize(),
             topBar = {
                 TopAppBar(
-                    title = { Text("Meus Livros") },
+                    title = { Text("Meus Livros", color = WHITE, fontWeight = FontWeight.Bold) },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = SOFT_LILAC,
-                        titleContentColor = WHITE
+                        containerColor = Purple40,
                     ),
                     navigationIcon = {
                         IconButton(
@@ -108,28 +122,27 @@ fun ListaLivros(navController: NavController) {
                             Icon(
                                 Icons.Default.Menu,
                                 contentDescription = "Ícone do menu",
-                                tint = Color.White,
-                                modifier = Modifier.size(30.dp)
+                                tint = WHITE,
+                                modifier = Modifier.size(36.dp)
                             )
                         }
                     }
                 )
-            },
-            bottomBar = {
-                BottomAppBar(
-                    modifier = Modifier.height(70.dp),
-                    containerColor = SOFT_INDIGO
-                ) { }
             }
         ) { innerPadding ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
+                    .padding(innerPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Top
             ) {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalAlignment = Alignment.Start
+                ) {
                     items(listaLivros) { livro ->
-
                         val titulo = livro["titulo"] as? String ?: "Sem título"
                         val genero = livro["genero"] as? String ?: "Sem gênero"
                         val autor = livro["Autor"] as? String ?: "Sem autor"
@@ -140,44 +153,36 @@ fun ListaLivros(navController: NavController) {
                                 .clickable { navController.navigate("detalheLivro/${titulo}") }
                                 .padding(10.dp)
                         ) {
-
                             Row {
-
-                                Text("📌Titulo: ", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 25.dp, bottom = 10.dp), fontSize = 16.sp)
-                                Text("$titulo", fontSize = 18.sp)
-
+                                Text("📌 Título: ", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Text(titulo, fontSize = 18.sp)
                                 Spacer(modifier = Modifier.weight(1f))
-
                                 Icon(
                                     Icons.Default.Delete,
                                     contentDescription = "Apagar livro",
                                     tint = Color.Red,
                                     modifier = Modifier
-                                        .size(30.dp)
+                                        .size(26.dp)
                                         .clickable {
                                             dataSource.deletarLivro(livro["titulo"].toString())
                                             navController.navigate("ListaLivros")
                                         }
                                 )
                             }
-                            Row{
-                                Text("📌Autor: ",modifier = Modifier.padding(start = 25.dp, bottom = 10.dp),fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                Text("$autor", fontSize = 18.sp)
-                            }
-
                             Row {
-
-                                Text("📌Genero: ", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 25.dp, bottom = 10.dp), fontSize = 16.sp)
-                                Text("$genero", fontSize = 18.sp)
+                                Text("📌 Autor: ", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Text(autor, fontSize = 18.sp)
                             }
-
-
+                            Row {
+                                Text("📌 Gênero: ", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Text(genero, fontSize = 18.sp)
+                            }
                         }
                         HorizontalDivider()
                     }
                 }
 
-                Text(text = mensagem, modifier = Modifier.padding(8.dp))
+                Text(mensagem, modifier = Modifier.padding(5.dp), color = Color.Red)
             }
         }
     }

@@ -4,12 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,11 +34,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.juliofavoretti.livrosfirebase.DataSource.Authentication
 import com.juliofavoretti.livrosfirebase.DataSource.DataSource
-import com.juliofavoretti.livrosfirebase.ui.theme.SOFT_INDIGO
-import com.juliofavoretti.livrosfirebase.ui.theme.SOFT_LILAC
+import com.juliofavoretti.livrosfirebase.ui.theme.Purple40
+import com.juliofavoretti.livrosfirebase.ui.theme.WHITE
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -49,20 +51,38 @@ fun CadastroLivros(navController: NavController) {
     var Autor by remember { mutableStateOf("") }
     var mensagem by remember { mutableStateOf("") }
 
+    val auth = Authentication()
     val dataSource = DataSource()
-    var scope = rememberCoroutineScope()
+    val scope = rememberCoroutineScope()
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
-    var DrawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-    //Menu da navegação
     ModalNavigationDrawer(
-        drawerState = DrawerState,
+        drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet {
-                Text(
-                    "Menu do app Livros", modifier = Modifier
-                        .padding(16.dp)
+                NavigationDrawerItem(
+                    label = { Text("Usuário", fontWeight = FontWeight.Bold) },
+                    selected = false,
+                    onClick = { }
                 )
+                NavigationDrawerItem(
+                    label = { Text(auth.user?.email.toString()) },
+                    selected = false,
+                    onClick = { }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Logout") },
+                    selected = false,
+                    icon = { Icon(Icons.Default.Delete, contentDescription = "") },
+                    onClick = {
+                        auth.logout()
+                        navController.navigate("LoginUsuario")
+                    }
+                )
+
                 HorizontalDivider()
+                Text("Menu de Opções", modifier = Modifier.padding(16.dp), fontWeight = FontWeight.Bold)
+
                 NavigationDrawerItem(
                     label = { Text("Lista de Livros") },
                     selected = false,
@@ -76,95 +96,85 @@ fun CadastroLivros(navController: NavController) {
             }
         }
     ) {
-        Scaffold(modifier = Modifier.fillMaxSize(),
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
             topBar = {
                 TopAppBar(
-                    title = { Text("Cadastrar Livro") },
+                    title = { Text("Cadastrar Livro", color = WHITE, fontWeight = FontWeight.Bold) },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = SOFT_LILAC,
-                        titleContentColor = Color.White
+                        containerColor = Purple40
                     ),
                     navigationIcon = {
                         IconButton(
                             onClick = {
                                 scope.launch {
-                                    DrawerState.apply {
+                                    drawerState.apply {
                                         if (isClosed) open() else close()
                                     }
                                 }
                             }
                         ) {
                             Icon(
-                                Icons.Default.Menu, contentDescription = "Icone do Menu",
-                                tint = Color.White,
-                                modifier = Modifier.size(30.dp)
+                                Icons.Default.Menu,
+                                contentDescription = "Ícone do Menu",
+                                tint = WHITE,
+                                modifier = Modifier.size(36.dp)
                             )
                         }
                     }
                 )
-            },
-            bottomBar = {
-                BottomAppBar(modifier = Modifier.height(70.dp) , containerColor = SOFT_INDIGO) {
-                    //Text("rodapé")
-                }
             }
         ) { innerPadding ->
             Column(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
                 OutlinedTextField(
                     value = titulo,
-                    onValueChange = { novoTitulo ->
-                        titulo = novoTitulo
-                    },
-                    label = { Text(text = "Titulo do Livro") }
+                    onValueChange = { novoTitulo -> titulo = novoTitulo },
+                    label = { Text("Título do Livro") }
                 )
                 OutlinedTextField(
                     value = Autor,
-                    onValueChange = { novoAutor ->
-                        Autor = novoAutor
-                    },
+                    onValueChange = { novoAutor -> Autor = novoAutor },
                     label = { Text("Autor") }
                 )
                 OutlinedTextField(
                     value = genero,
-                    onValueChange = { novoGenero ->
-                        genero = novoGenero
-                    },
+                    onValueChange = { novoGenero -> genero = novoGenero },
                     label = { Text("Gênero") }
                 )
+                Spacer(modifier = Modifier.size(10.dp))
                 Button(
                     onClick = {
-                        if (titulo.isNotBlank() && genero.isNotBlank() && Autor.isNotBlank() ) {
+                        if (titulo.isNotBlank() && genero.isNotBlank() && Autor.isNotBlank()) {
                             dataSource.salvarLivro(
                                 titulo,
                                 genero,
                                 Autor,
                                 onSuccess = {
-
                                     mensagem = "✅ Livro cadastrado"
                                 },
-                                onFailure = { erro ->
+                                onFailure = { _ ->
                                     mensagem = "❌ Erro no cadastro"
                                 }
                             )
-
                             titulo = ""
                             genero = ""
                             Autor = ""
+                        } else {
+                            mensagem = "Preencha todos os campos!"
                         }
                     }
-
                 ) {
-                    Text(text = "Cadastrar Livro")
+                    Text("Cadastrar Livro")
                 }
-                Spacer(modifier = Modifier.size(20.dp))
-                Text(mensagem)
+                Spacer(modifier = Modifier.size(10.dp))
+                Text(mensagem, color = Color.Red, modifier = Modifier.padding(5.dp))
             }
         }
     }
 }
-
-

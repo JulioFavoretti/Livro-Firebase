@@ -1,21 +1,16 @@
 package com.juliofavoretti.livrosfirebase.View
 
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalDrawerSheet
@@ -33,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -40,8 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.juliofavoretti.livrosfirebase.DataSource.DataSource
-import com.juliofavoretti.livrosfirebase.ui.theme.SOFT_INDIGO
-import com.juliofavoretti.livrosfirebase.ui.theme.SOFT_LILAC
+import com.juliofavoretti.livrosfirebase.ui.theme.Purple40
 import com.juliofavoretti.livrosfirebase.ui.theme.WHITE
 import kotlinx.coroutines.launch
 
@@ -52,12 +47,12 @@ fun detalheLivro(navController: NavController, titulo: String?) {
     var livro by remember { mutableStateOf<Map<String, Any>?>(null) }
     var mensagem by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+
     LaunchedEffect(titulo) {
         if (titulo != null) {
             dataSource.listarLivros(
                 onResult = { livros ->
-                    livro = livros.firstOrNull { it["titulo"] == titulo }
-                        ?: emptyMap()
+                    livro = livros.firstOrNull { it["titulo"] == titulo } ?: emptyMap()
                 },
                 onFailure = { erro -> mensagem = "Erro: ${erro.message}" }
             )
@@ -66,14 +61,13 @@ fun detalheLivro(navController: NavController, titulo: String?) {
         }
     }
 
-    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val drawerState = rememberDrawerState(initialValue = androidx.compose.material3.DrawerValue.Closed)
 
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet {
-                Text("Menu do app livros", modifier = Modifier.padding(16.dp))
-                HorizontalDivider()
+                Text("Menu do app livros", modifier = Modifier.padding(16.dp), fontWeight = FontWeight.Bold)
                 NavigationDrawerItem(
                     label = { Text("Lista de Livros") },
                     selected = false,
@@ -91,66 +85,52 @@ fun detalheLivro(navController: NavController, titulo: String?) {
             modifier = Modifier.fillMaxSize(),
             topBar = {
                 TopAppBar(
-                    title = { Text("Meus Livros") },
+                    title = { Text("Detalhe do Livro", color = WHITE, fontWeight = FontWeight.Bold) },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = SOFT_LILAC,
-                        titleContentColor = WHITE
+                        containerColor = Purple40
                     ),
                     navigationIcon = {
                         IconButton(
                             onClick = {
-
                                 scope.launch {
-                                    drawerState.apply {
-                                        if (isClosed) open() else close()
-                                    }
+                                    drawerState.apply { if (isClosed) open() else close() }
                                 }
                             }
                         ) {
                             Icon(
                                 Icons.Default.Menu,
-                                contentDescription = "Ícone do menu",
-                                tint = Color.White,
-                                modifier = Modifier.size(30.dp)
+                                contentDescription = "Ícone do Menu",
+                                tint = WHITE,
+                                modifier = Modifier.size(36.dp)
                             )
                         }
                     }
                 )
-            },
-            bottomBar = {
-                BottomAppBar(
-                    modifier = Modifier.height(70.dp),
-                    containerColor = SOFT_INDIGO
-                ) { }
             }
         ) { innerPadding ->
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(innerPadding)
-                    .padding(32.dp)
-                    .border(2.dp, Color.Magenta, shape = CircleShape)
-                    .padding(16.dp)
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
                 if (livro != null && livro!!.isNotEmpty()) {
                     val tituloLivro = livro?.get("titulo") as? String ?: "Sem título"
                     val genero = livro?.get("genero") as? String ?: "Sem gênero"
                     val autor = livro?.get("Autor") as? String ?: "Sem autor"
 
-                    Row {
-
-                        Text("📌Titulo: ", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 25.dp, bottom = 10.dp), fontSize = 16.sp)
-                        Text("$tituloLivro", fontSize = 18.sp)
-                    }
-                    Row{
-                        Text("📌Autor: ",modifier = Modifier.padding(start = 25.dp, bottom = 10.dp),fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        Text("$autor", fontSize = 18.sp)
-                    }
-
-                    Row {
-
-                        Text("📌Genero: ", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 25.dp, bottom = 10.dp), fontSize = 16.sp)
-                        Text("$genero", fontSize = 18.sp)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth(0.9f)
+                            .background(Color(0xFFEDE7F6), RoundedCornerShape(16.dp))
+                            .padding(20.dp),
+                        horizontalAlignment = Alignment.Start,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text("📌 Título: $tituloLivro", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text("📌 Autor: $autor", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text("📌 Gênero: $genero", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     }
 
                 } else if (mensagem.isEmpty()) {
@@ -161,7 +141,7 @@ fun detalheLivro(navController: NavController, titulo: String?) {
                     Text(
                         text = mensagem,
                         color = Color.Red,
-                        modifier = Modifier.padding(top = 8.dp)
+                        modifier = Modifier.padding(top = 12.dp)
                     )
                 }
             }
